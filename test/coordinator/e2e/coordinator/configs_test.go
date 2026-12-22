@@ -145,6 +145,15 @@ schedulingProfiles:
   - pluginRef: max-score-picker
 `
 
+// eppConfigFlowControl is eppConfig with flow control on. The TTL is longer than
+// any hold the KV lease specs create, so a held call is dispatched rather than
+// rejected by its queue.
+var eppConfigFlowControl = mustReplace(eppConfig,
+	"kind: EndpointPickerConfig\n", "kind: EndpointPickerConfig\nfeatureGates:\n- flowControl\n") +
+	`flowControl:
+  defaultRequestTTL: 60s
+`
+
 // The 3-EPP topology (E2E_EPP_TOPOLOGY=3epp) runs one role-scoped EPP per phase,
 // each backing its own role-scoped InferencePool. Because a role-scoped EPP only
 // ever sees its own role's pods, it needs no role filter and no profile-selection

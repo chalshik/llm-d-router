@@ -19,6 +19,7 @@ package coordinate2e
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http"
 	"os/exec"
 	"slices"
@@ -356,9 +357,13 @@ func deletePoolIfExists(nsName, name string) {
 // createModelServers deploys the vLLM encode/prefill/decode workers from the
 // coordinator-epd kustomize environment with the given per-type replica counts
 // without waiting for readiness, returning the created object ids. It appends
-// the created ids to specWorkload.
-func createModelServers(nsName string, encodeReplicas, prefillReplicas, decodeReplicas int) []string {
+// the created ids to specWorkload. Each overrides map replaces entries of
+// allSubstitutions.
+func createModelServers(nsName string, encodeReplicas, prefillReplicas, decodeReplicas int, overrides ...map[string]string) []string {
 	subs := allSubstitutions(nsName)
+	for _, o := range overrides {
+		maps.Copy(subs, o)
+	}
 	subs["${VLLM_REPLICA_COUNT_E}"] = strconv.Itoa(encodeReplicas)
 	subs["${VLLM_REPLICA_COUNT_P}"] = strconv.Itoa(prefillReplicas)
 	subs["${VLLM_REPLICA_COUNT_D}"] = strconv.Itoa(decodeReplicas)

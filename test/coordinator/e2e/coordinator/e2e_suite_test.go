@@ -121,6 +121,11 @@ var (
 	// gatewayKind selects the gateway in front of the coordinator and EPP.
 	gatewayKind = env.GetEnvString("E2E_GATEWAY", gatewayEnvoy, ginkgo.GinkgoLogr)
 
+	// kvLeaseSpecs enables the specs that start the simulator with a KV lease.
+	// They need a simulator that has --kv-lease-duration, and they fail while
+	// flow control holds decode calls behind prefill saturation (#4208).
+	kvLeaseSpecs = env.GetEnvBool("E2E_KV_LEASE", false, ginkgo.GinkgoLogr)
+
 	containerRuntime = env.GetEnvString("CONTAINER_RUNTIME", "docker", ginkgo.GinkgoLogr)
 	eppImage         = env.GetEnvString("EPP_IMAGE", "ghcr.io/llm-d/llm-d-router-endpoint-picker:dev", ginkgo.GinkgoLogr)
 	vllmSimImage     = env.GetEnvString("VLLM_IMAGE", "ghcr.io/llm-d/llm-d-inference-sim:v1.1.0", ginkgo.GinkgoLogr)
